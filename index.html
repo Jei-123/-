@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyBadge | 맞춤형 & 창작 뱃지 플랫폼</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#FFF8EF",
+            ink: "#2B2523",
+            coral: "#FF6B5E",
+            mint: "#A7E8D7",
+            butter: "#FFE59D",
+            lavender: "#D9C8FF"
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 229, 157, 0.45), transparent 28%),
+        radial-gradient(circle at 85% 18%, rgba(217, 200, 255, 0.35), transparent 30%),
+        radial-gradient(circle at 50% 92%, rgba(167, 232, 215, 0.35), transparent 28%),
+        #fff8ef;
+      color: #2B2523;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(43, 37, 35, 0.08);
+      box-shadow: 0 24px 70px rgba(43, 37, 35, 0.08);
+    }
+
+    .badge-frame {
+      width: min(70vw, 330px);
+      height: min(70vw, 330px);
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.55)),
+        repeating-linear-gradient(45deg, #f5eee6 0 10px, #fff8ef 10px 20px);
+      box-shadow:
+        inset 0 0 0 14px rgba(255, 255, 255, 0.9),
+        0 22px 45px rgba(43, 37, 35, 0.18);
+    }
+
+    .badge-frame.gold {
+      border: 15px solid #D4AF37;
+      box-shadow:
+        inset 0 0 0 8px rgba(255,255,255,0.78),
+        0 0 0 8px rgba(212,175,55,0.16),
+        0 22px 45px rgba(43, 37, 35, 0.18);
+    }
+
+    .badge-frame.silver {
+      border: 15px solid #C0C0C0;
+      box-shadow:
+        inset 0 0 0 8px rgba(255,255,255,0.78),
+        0 0 0 8px rgba(192,192,192,0.2),
+        0 22px 45px rgba(43, 37, 35, 0.18);
+    }
+
+    #previewImage {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .tag-active {
+      background: #2B2523 !important;
+      color: #fff !important;
+    }
+
+    .toast {
+      animation: toastIn 0.25s ease-out;
+    }
+
+    @keyframes toastIn {
+      from {
+        transform: translateY(12px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-bg {
+      background: rgba(43, 37, 35, 0.55);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-cream/80 backdrop-blur-xl border-b border-black/5">
+    <nav class="max-w-7xl mx-auto px-5 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-full bg-coral flex items-center justify-center text-white font-black shadow-lg">
+          MB
+        </div>
+        <div>
+          <h1 class="font-black text-xl leading-none">MyBadge</h1>
+          <p class="text-xs text-stone-500">custom & creator badge shop</p>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6 text-sm font-semibold">
+        <a href="#custom" class="hover:text-coral">커스텀 제작</a>
+        <a href="#shop" class="hover:text-coral">크리에이터 상점</a>
+        <a href="#order" class="hover:text-coral">주문/배송</a>
+      </div>
+
+      <button onclick="scrollToCart()" class="relative px-4 py-2 rounded-full bg-ink text-white text-sm font-bold hover:opacity-90">
+        장바구니
+        <span id="cartCount" class="absolute -top-2 -right-2 bg-coral text-white text-xs w-6 h-6 rounded-full flex items-center justify-center">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-5 pt-14 pb-10 grid lg:grid-cols-2 gap-10 items-center">
+    <div>
+      <p class="inline-flex items-center px-4 py-2 rounded-full bg-white/70 border border-black/5 text-sm font-bold mb-5">
+        나만의 취향을 뱃지로 만드는 곳
+      </p>
+
+      <h2 class="text-5xl md:text-6xl font-black leading-tight tracking-tight">
+        직접 만들고,<br />
+        독창적인 뱃지를<br />
+        발견하세요.
+      </h2>
+
+      <p class="mt-6 text-stone-600 text-lg leading-relaxed max-w-xl">
+        MyBadge는 이미지 업로드 기반 커스텀 뱃지 제작과 크리에이터 뱃지 구매를 한 번에 제공하는 인디 굿즈 플랫폼입니다.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#custom" class="px-6 py-3 rounded-full bg-coral text-white font-black shadow-lg hover:scale-[1.02] transition">
+          커스텀 시작하기
+        </a>
+        <a href="#shop" class="px-6 py-3 rounded-full bg-white border border-black/10 font-black hover:bg-butter transition">
+          상점 둘러보기
+        </a>
+      </div>
+    </div>
+
+    <div class="glass rounded-[2rem] p-6 md:p-8">
+      <div class="bg-white rounded-[1.6rem] p-5 border border-black/5">
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="h-20 rounded-2xl bg-butter flex items-center justify-center text-3xl">🌼</div>
+          <div class="h-20 rounded-2xl bg-mint flex items-center justify-center text-3xl">🐰</div>
+          <div class="h-20 rounded-2xl bg-lavender flex items-center justify-center text-3xl">🛼</div>
+        </div>
+        <div class="rounded-3xl bg-ink text-white p-6">
+          <p class="text-sm text-white/70">이번 주 인기 태그</p>
+          <p class="text-2xl font-black mt-1">#귀여운 #힙한 #레트로</p>
+          <p class="text-sm text-white/70 mt-4">
+            크리에이터가 만든 뱃지와 나만의 커스텀 뱃지를 함께 주문할 수 있어요.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Custom Section -->
+  <section id="custom" class="max-w-7xl mx-auto px-5 py-16">
+    <div class="mb-8">
+      <p class="text-coral font-black">CUSTOM MAKER</p>
+      <h2 class="text-4xl font-black mt-2">이미지로 만드는 나만의 뱃지</h2>
+      <p class="text-stone-600 mt-3">
+        이미지를 업로드하고 테두리, 수량 옵션을 선택하면 예상 금액이 바로 계산됩니다.
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8 items-start">
+      <!-- Preview -->
+      <div class="glass rounded-[2rem] p-6 md:p-8 flex flex-col items-center">
+        <div id="badgeFrame" class="badge-frame gold">
+          <img id="previewImage" alt="업로드 이미지 미리보기" />
+          <div id="emptyPreview" class="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
+            <div class="text-5xl mb-3">🖼️</div>
+            <p class="font-black text-lg">이미지를 업로드해 주세요</p>
+            <p class="text-sm text-stone-500 mt-1">원형 뱃지 안에 자동으로 맞춰집니다.</p>
+          </div>
+        </div>
+
+        <p id="uploadStatus" class="mt-5 text-sm text-stone-500">
+          JPG, PNG, GIF 이미지를 사용할 수 있습니다.
+        </p>
+      </div>
+
+      <!-- Options -->
+      <div class="glass rounded-[2rem] p-6 md:p-8">
+        <div class="space-y-6">
+          <div>
+            <label class="block font-black mb-2">1. 이미지 업로드</label>
+            <input
+              id="imageUpload"
+              type="file"
+              accept="image/*"
+              class="w-full rounded-2xl bg-white border border-black/10 p-3 text-sm"
+            />
+          </div>
+
+          <div>
+            <label class="block font-black mb-2">2. 테두리 선택</label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="borderOption" value="gold" class="peer hidden" checked />
+                <div class="peer-checked:ring-4 peer-checked:ring-coral/30 peer-checked:border-coral rounded-2xl border border-black/10 bg-white p-4">
+                  <p class="font-black">금도금 테두리</p>
+                  <p class="text-sm text-stone-500">+1,500원 / 개</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="borderOption" value="silver" class="peer hidden" />
+                <div class="peer-checked:ring-4 peer-checked:ring-coral/30 peer-checked:border-coral rounded-2xl border border-black/10 bg-white p-4">
+                  <p class="font-black">은도금 테두리</p>
+                  <p class="text-sm text-stone-500">+1,000원 / 개</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="quantity" class="block font-black mb-2">3. 수량 선택</label>
+            <input id="quantity" type="number" min="1" max="500" value="10" class="w-full rounded-2xl bg-white border border-black/10 p-3 text-sm" />
+            <p class="text-sm text-stone-500 mt-2">
+              30개 이상 10% 할인, 100개 이상 20% 할인 적용
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-ink text-white p-6">
+            <div class="flex justify-between text-sm text-white/70">
+              <span>기본 단가</span>
+              <span>3,500원 / 개</span>
+            </div>
+            <div class="flex justify-between text-sm text-white/70 mt-2">
+              <span>테두리 옵션</span>
+              <span id="borderPriceText">1,500원 / 개</span>
+            </div>
+            <div class="flex justify-between text-sm text-white/70 mt-2">
+              <span>할인율</span>
+              <span id="discountText">0%</span>
+            </div>
+            <hr class="border-white/15 my-4" />
+            <div class="flex justify-between items-end">
+              <span class="font-black text-lg">예상 결제 금액</span>
+              <span id="customTotal" class="font-black text-3xl">50,000원</span>
+            </div>
+          </div>
+
+          <button id="addCustomToCart" class="w-full py-4 rounded-2xl bg-coral text-white font-black hover:opacity-90">
+            커스텀 뱃지 장바구니 담기
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop Section -->
+  <section id="shop" class="max-w-7xl mx-auto px-5 py-16">
+    <div class="mb-8">
+      <p class="text-coral font-black">CREATOR SHOP</p>
+      <h2 class="text-4xl font-black mt-2">크리에이터 뱃지 상점</h2>
+      <p class="text-stone-600 mt-3">
+        태그를 선택해 원하는 분위기의 뱃지를 찾아보세요.
+      </p>
+    </div>
+
+    <div id="filterButtons" class="flex flex-wrap gap-3 mb-8">
+      <button data-filter="all" class="filter-btn tag-active px-4 py-2 rounded-full bg-white border border-black/10 font-bold">전체</button>
+      <button data-filter="귀여운" class="filter-btn px-4 py-2 rounded-full bg-white border border-black/10 font-bold">#귀여운</button>
+      <button data-filter="힙한" class="filter-btn px-4 py-2 rounded-full bg-white border border-black/10 font-bold">#힙한</button>
+      <button data-filter="레트로" class="filter-btn px-4 py-2 rounded-full bg-white border border-black/10 font-bold">#레트로</button>
+      <button data-filter="감성" class="filter-btn px-4 py-2 rounded-full bg-white border border-black/10 font-bold">#감성</button>
+      <button data-filter="동물" class="filter-btn px-4 py-2 rounded-full bg-white border border-black/10 font-bold">#동물</button>
+    </div>
+
+    <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- Cart & Order Section -->
+  <section id="order" class="max-w-7xl mx-auto px-5 py-16">
+    <div class="grid lg:grid-cols-2 gap-8 items-start">
+      <!-- Cart -->
+      <div id="cartPanel" class="glass rounded-[2rem] p-6 md:p-8">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-coral font-black">CART</p>
+            <h2 class="text-3xl font-black mt-1">장바구니</h2>
+          </div>
+          <button id="clearCart" class="text-sm font-bold text-stone-500 hover:text-coral">
+            비우기
+          </button>
+        </div>
+
+        <div id="cartItems" class="space-y-3"></div>
+
+        <div class="mt-6 rounded-3xl bg-white p-5 border border-black/5">
+          <div class="flex justify-between text-stone-600">
+            <span>상품 합계</span>
+            <span id="cartSubtotal">0원</span>
+          </div>
+          <div class="flex justify-between text-stone-600 mt-2">
+            <span>배송비</span>
+            <span id="shippingFee">3,000원</span>
+          </div>
+          <hr class="my-4" />
+          <div class="flex justify-between items-end">
+            <span class="font-black text-lg">총 결제 예상 금액</span>
+            <span id="cartTotal" class="font-black text-3xl text-coral">3,000원</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Form -->
+      <div class="glass rounded-[2rem] p-6 md:p-8">
+        <p class="text-coral font-black">ORDER</p>
+        <h2 class="text-3xl font-black mt-1 mb-6">배송 정보 입력</h2>
+
+        <form id="orderForm" class="space-y-4" novalidate>
+          <div>
+            <label for="buyerName" class="block font-black mb-2">이름</label>
+            <input id="buyerName" type="text" placeholder="홍길동" class="w-full rounded-2xl bg-white border border-black/10 p-3" />
+            <p id="buyerNameError" class="hidden text-sm text-coral mt-1">이름을 입력해 주세요.</p>
+          </div>
+
+          <div>
+            <label for="phone" class="block font-black mb-2">연락처</label>
+            <input id="phone" type="tel" placeholder="010-1234-5678" class="w-full rounded-2xl bg-white border border-black/10 p-3" />
+            <p id="phoneError" class="hidden text-sm text-coral mt-1">올바른 연락처를 입력해 주세요. 예: 010-1234-5678</p>
+          </div>
+
+          <div>
+            <label for="address" class="block font-black mb-2">주소</label>
+            <input id="address" type="text" placeholder="서울특별시 성북구 ..." class="w-full rounded-2xl bg-white border border-black/10 p-3" />
+            <p id="addressError" class="hidden text-sm text-coral mt-1">주소를 입력해 주세요.</p>
+          </div>
+
+          <div>
+            <label for="request" class="block font-black mb-2">배송 요청사항</label>
+            <textarea id="request" rows="3" placeholder="문 앞에 놓아주세요." class="w-full rounded-2xl bg-white border border-black/10 p-3 resize-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-4 rounded-2xl bg-ink text-white font-black hover:opacity-90">
+            주문서 작성 완료
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-bg">
+    <div class="bg-cream rounded-[2rem] max-w-lg w-full p-6 relative shadow-2xl">
+      <button id="closeModal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white border border-black/10 font-black">
+        ×
+      </button>
+
+      <div id="modalIcon" class="h-48 rounded-3xl flex items-center justify-center text-7xl bg-white mb-5"></div>
+      <p id="modalCreator" class="text-sm text-coral font-black"></p>
+      <h3 id="modalTitle" class="text-3xl font-black mt-1"></h3>
+      <p id="modalDescription" class="text-stone-600 mt-3 leading-relaxed"></p>
+      <div id="modalTags" class="flex flex-wrap gap-2 mt-4"></div>
+
+      <div class="flex items-center justify-between mt-6">
+        <p id="modalPrice" class="text-3xl font-black"></p>
+        <button id="modalAddCart" class="px-6 py-3 rounded-full bg-coral text-white font-black hover:opacity-90">
+          장바구니 담기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Complete Modal -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 modal-bg">
+    <div class="bg-cream rounded-[2rem] max-w-md w-full p-7 text-center shadow-2xl">
+      <div class="w-20 h-20 mx-auto rounded-full bg-mint flex items-center justify-center text-4xl mb-4">
+        ✓
+      </div>
+      <h3 class="text-3xl font-black">주문서 작성 완료!</h3>
+      <p id="orderSummary" class="text-stone-600 mt-3 leading-relaxed"></p>
+      <button id="closeOrderModal" class="mt-6 w-full py-4 rounded-2xl bg-ink text-white font-black">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div class="toast px-5 py-3 rounded-full bg-ink text-white font-bold shadow-xl">
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-5 py-10 text-center text-sm text-stone-500">
+    © 2026 MyBadge. SW 프로그래밍 기초 기말 과제용 데모 페이지.
+  </footer>
+
+  <script>
+    /***********************
+     * 공통 유틸 함수
+     ***********************/
+    const formatWon = (number) => {
+      const safeNumber = Number.isFinite(number) ? number : 0;
+      return safeNumber.toLocaleString("ko-KR") + "원";
+    };
+
+    const showToast = (message) => {
+      const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toastMessage");
+
+      toastMessage.textContent = message;
+      toast.classList.remove("hidden");
+
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 1800);
+    };
+
+    const scrollToCart = () => {
+      document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    /***********************
+     * 커스텀 뱃지 기능
+     ***********************/
+    const imageUpload = document.getElementById("imageUpload");
+    const previewImage = document.getElementById("previewImage");
+    const emptyPreview = document.getElementById("emptyPreview");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const badgeFrame = document.getElementById("badgeFrame");
+    const quantityInput = document.getElementById("quantity");
+    const borderPriceText = document.getElementById("borderPriceText");
+    const discountText = document.getElementById("discountText");
+    const customTotal = document.getElementById("customTotal");
+    const addCustomToCart = document.getElementById("addCustomToCart");
+
+    const CUSTOM_BASE_PRICE = 3500;
+    const BORDER_PRICES = {
+      gold: 1500,
+      silver: 1000
+    };
+
+    let customState = {
+      hasImage: false,
+      imageName: "",
+      border: "gold",
+      quantity: 10,
+      total: 50000
+    };
+
+    imageUpload.addEventListener("change", (event) => {
+      try {
+        const file = event.target.files && event.target.files[0];
+
+        if (!file) {
+          resetImagePreview();
+          return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+          resetImagePreview();
+          showToast("이미지 파일만 업로드할 수 있어요.");
+          uploadStatus.textContent = "이미지 파일만 업로드해 주세요.";
+          return;
+        }
+
+        const maxSize = 5 * 1024 * 1024;
+        if (file.size > maxSize) {
+          resetImagePreview();
+          showToast("5MB 이하의 이미지만 업로드해 주세요.");
+          uploadStatus.textContent = "파일 용량이 너무 큽니다. 5MB 이하 권장.";
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          previewImage.src = reader.result;
+          previewImage.style.display = "block";
+          emptyPreview.style.display = "none";
+
+          customState.hasImage = true;
+          customState.imageName = file.name;
+          uploadStatus.textContent = `"${file.name}" 이미지가 적용되었습니다.`;
+        };
+
+        reader.onerror = () => {
+          resetImagePreview();
+          showToast("이미지를 불러오는 중 오류가 발생했어요.");
+        };
+
+        reader.readAsDataURL(file);
+      } catch (error) {
+        console.error(error);
+        resetImagePreview();
+        showToast("업로드 처리 중 문제가 발생했어요.");
+      }
+    });
+
+    function resetImagePreview() {
+      previewImage.removeAttribute("src");
+      previewImage.style.display = "none";
+      emptyPreview.style.display = "flex";
+      customState.hasImage = false;
+      customState.imageName = "";
+      uploadStatus.textContent = "JPG, PNG, GIF 이미지를 사용할 수 있습니다.";
+      imageUpload.value = "";
+    }
+
+    document.querySelectorAll("input[name='borderOption']").forEach((radio) => {
+      radio.addEventListener("change", () => {
+        customState.border = radio.value === "silver" ? "silver" : "gold";
+        updateBadgeFrame();
+        updateCustomPrice();
+      });
+    });
+
+    quantityInput.addEventListener("input", () => {
+      updateCustomPrice();
+    });
+
+    function updateBadgeFrame() {
+      badgeFrame.classList.remove("gold", "silver");
+      badgeFrame.classList.add(customState.border);
+    }
+
+    function getSafeQuantity() {
+      let quantity = parseInt(quantityInput.value, 10);
+
+      if (Number.isNaN(quantity) || quantity < 1) {
+        quantity = 1;
+      }
+
+      if (quantity > 500) {
+        quantity = 500;
+      }
+
+      quantityInput.value = quantity;
+      return quantity;
+    }
+
+    function getDiscountRate(quantity) {
+      if (quantity >= 100) return 0.2;
+      if (quantity >= 30) return 0.1;
+      return 0;
+    }
+
+    function updateCustomPrice() {
+      const quantity = getSafeQuantity();
+      const border = customState.border;
+      const borderPrice = BORDER_PRICES[border] || BORDER_PRICES.gold;
+      const discountRate = getDiscountRate(quantity);
+
+      const unitPrice = CUSTOM_BASE_PRICE + borderPrice;
+      const originalTotal = unitPrice * quantity;
+      const finalTotal = Math.round(originalTotal * (1 - discountRate));
+
+      customState.quantity = quantity;
+      customState.total = finalTotal;
+
+      borderPriceText.textContent = formatWon(borderPrice) + " / 개";
+      discountText.textContent = Math.round(discountRate * 100) + "%";
+      customTotal.textContent = formatWon(finalTotal);
+    }
+
+    addCustomToCart.addEventListener("click", () => {
+      if (!customState.hasImage) {
+        showToast("먼저 커스텀 이미지를 업로드해 주세요.");
+        return;
+      }
+
+      addToCart({
+        id: "custom-" + Date.now(),
+        title: "커스텀 뱃지",
+        creator: "My Design",
+        price: customState.total,
+        quantity: 1,
+        type: "custom",
+        detail: `${customState.imageName} · ${customState.border === "gold" ? "금도금" : "은도금"} · ${customState.quantity}개`
+      });
+
+      showToast("커스텀 뱃지가 장바구니에 담겼어요.");
+    });
+
+    /***********************
+     * 크리에이터 상품 데이터
+     ***********************/
+    const products = [
+      {
+        id: 1,
+        title: "토끼 행운 뱃지",
+        creator: "Studio Bunni",
+        price: 6800,
+        icon: "🐰",
+        bg: "bg-butter",
+        tags: ["귀여운", "동물", "감성"],
+        description: "작은 토끼와 행운의 클로버를 담은 말랑한 분위기의 원형 뱃지입니다."
+      },
+      {
+        id: 2,
+        title: "시티팝 레코드 뱃지",
+        creator: "Night Vinyl",
+        price: 7600,
+        icon: "💿",
+        bg: "bg-lavender",
+        tags: ["레트로", "힙한"],
+        description: "80년대 시티팝 감성을 레코드 그래픽으로 표현한 포인트 뱃지입니다."
+      },
+      {
+        id: 3,
+        title: "고양이 낮잠 뱃지",
+        creator: "Lazy Cat Club",
+        price: 7200,
+        icon: "🐱",
+        bg: "bg-mint",
+        tags: ["귀여운", "동물"],
+        description: "따뜻한 오후에 낮잠 자는 고양이를 담은 귀여운 일러스트 뱃지입니다."
+      },
+      {
+        id: 4,
+        title: "체커보드 하트 뱃지",
+        creator: "Indie Mood",
+        price: 7900,
+        icon: "🖤",
+        bg: "bg-white",
+        tags: ["힙한", "감성"],
+        description: "블랙 하트와 체커보드 패턴을 조합한 스트릿 무드의 뱃지입니다."
+      },
+      {
+        id: 5,
+        title: "레몬소다 뱃지",
+        creator: "Summer Pin",
+        price: 6500,
+        icon: "🍋",
+        bg: "bg-butter",
+        tags: ["귀여운", "감성"],
+        description: "상큼한 레몬소다를 모티프로 한 밝고 산뜻한 컬러의 뱃지입니다."
+      },
+      {
+        id: 6,
+        title: "우주 강아지 뱃지",
+        creator: "Orbit Puppy",
+        price: 8300,
+        icon: "🚀",
+        bg: "bg-lavender",
+        tags: ["동물", "힙한"],
+        description: "우주복을 입은 강아지가 별 사이를 여행하는 상상력 가득한 뱃지입니다."
+      },
+      {
+        id: 7,
+        title: "빈티지 카메라 뱃지",
+        creator: "Film Room",
+        price: 7400,
+        icon: "📷",
+        bg: "bg-mint",
+        tags: ["레트로", "감성"],
+        description: "필름 카메라의 따뜻한 질감과 빈티지 분위기를 담은 뱃지입니다."
+      },
+      {
+        id: 8,
+        title: "스케이트 플라워 뱃지",
+        creator: "Roller Garden",
+        price: 7800,
+        icon: "🛼",
+        bg: "bg-white",
+        tags: ["힙한", "귀여운"],
+        description: "롤러스케이트와 꽃 그래픽을 섞은 발랄한 인디 굿즈 스타일 뱃지입니다."
+      }
+    ];
+
+    const productGrid = document.getElementById("productGrid");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    function renderProducts(filter = "all") {
+      productGrid.innerHTML = "";
+
+      const filteredProducts = filter === "all"
+        ? products
+        : products.filter((product) => product.tags.includes(filter));
+
+      if (filteredProducts.length === 0) {
+        productGrid.innerHTML = `
+          <div class="col-span-full rounded-3xl bg-white p-8 text-center border border-black/5">
+            <p class="font-black text-lg">해당 태그의 상품이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredProducts.forEach((product) => {
+        const card = document.createElement("article");
+        card.className = "glass rounded-[2rem] p-5 hover:-translate-y-1 transition cursor-pointer";
+        card.innerHTML = `
+          <div class="${product.bg} rounded-3xl h-44 flex items-center justify-center text-6xl border border-black/5">
+            ${product.icon}
+          </div>
+          <p class="text-sm text-coral font-black mt-5">${product.creator}</p>
+          <h3 class="text-xl font-black mt-1">${product.title}</h3>
+          <div class="flex flex-wrap gap-2 mt-3">
+            ${product.tags.map(tag => `<span class="px-3 py-1 rounded-full bg-white text-xs font-bold border border-black/5">#${tag}</span>`).join("")}
+          </div>
+          <div class="flex items-center justify-between mt-5">
+            <p class="font-black text-2xl">${formatWon(product.price)}</p>
+            <button class="view-detail px-4 py-2 rounded-full bg-ink text-white text-sm font-bold" data-id="${product.id}">
+              상세 보기
+            </button>
+          </div>
+        `;
+
+        card.querySelector(".view-detail").addEventListener("click", (event) => {
+          event.stopPropagation();
+          openProductModal(product.id);
+        });
+
+        card.addEventListener("click", () => {
+          openProductModal(product.id);
+        });
+
+        productGrid.appendChild(card);
+      });
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        filterButtons.forEach((btn) => btn.classList.remove("tag-active"));
+        button.classList.add("tag-active");
+        renderProducts(button.dataset.filter);
+      });
+    });
+
+    /***********************
+     * 상품 상세 모달
+     ***********************/
+    const productModal = document.getElementById("productModal");
+    const closeModal = document.getElementById("closeModal");
+    const modalIcon = document.getElementById("modalIcon");
+    const modalCreator = document.getElementById("modalCreator");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDescription = document.getElementById("modalDescription");
+    const modalTags = document.getElementById("modalTags");
+    const modalPrice = document.getElementById("modalPrice");
+    const modalAddCart = document.getElementById("modalAddCart");
+
+    let selectedProduct = null;
+
+    function openProductModal(productId) {
+      selectedProduct = products.find((product) => product.id === productId);
+
+      if (!selectedProduct) {
+        showToast("상품 정보를 찾을 수 없어요.");
+        return;
+      }
+
+      modalIcon.className = `h-48 rounded-3xl flex items-center justify-center text-7xl mb-5 ${selectedProduct.bg}`;
+      modalIcon.textContent = selectedProduct.icon;
+      modalCreator.textContent = selectedProduct.creator;
+      modalTitle.textContent = selectedProduct.title;
+      modalDescription.textContent = selectedProduct.description;
+      modalPrice.textContent = formatWon(selectedProduct.price);
+      modalTags.innerHTML = selectedProduct.tags
+        .map(tag => `<span class="px-3 py-1 rounded-full bg-white text-sm font-bold border border-black/5">#${tag}</span>`)
+        .join("");
+
+      productModal.classList.remove("hidden");
+      productModal.classList.add("flex");
+    }
+
+    function closeProductModal() {
+      productModal.classList.add("hidden");
+      productModal.classList.remove("flex");
+      selectedProduct = null;
+    }
+
+    closeModal.addEventListener("click", closeProductModal);
+
+    productModal.addEventListener("click", (event) => {
+      if (event.target === productModal) {
+        closeProductModal();
+      }
+    });
+
+    modalAddCart.addEventListener("click", () => {
+      if (!selectedProduct) {
+        showToast("선택된 상품이 없습니다.");
+        return;
+      }
+
+      addToCart({
+        id: "product-" + selectedProduct.id,
+        title: selectedProduct.title,
+        creator: selectedProduct.creator,
+        price: selectedProduct.price,
+        quantity: 1,
+        type: "creator",
+        detail: selectedProduct.tags.map(tag => "#" + tag).join(" ")
+      });
+
+      showToast("장바구니에 담겼어요.");
+      closeProductModal();
+    });
+
+    /***********************
+     * 장바구니 기능
+     ***********************/
+    let cart = [];
+
+    const cartCount = document.getElementById("cartCount");
+    const cartItems = document.getElementById("cartItems");
+    const cartSubtotal = document.getElementById("cartSubtotal");
+    const cartTotal = document.getElementById("cartTotal");
+    const shippingFee = document.getElementById("shippingFee");
+    const clearCart = document.getElementById("clearCart");
+
+    function addToCart(item) {
+      if (!item || !item.id || !item.title || !Number.isFinite(item.price)) {
+        showToast("장바구니에 담을 수 없는 상품입니다.");
+        return;
+      }
+
+      const existingItem = cart.find((cartItem) => cartItem.id === item.id && item.type !== "custom");
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push(item);
+      }
+
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter((item) => item.id !== id);
+      renderCart();
+      showToast("상품이 삭제되었습니다.");
+    }
+
+    function changeCartQuantity(id, amount) {
+      const item = cart.find((cartItem) => cartItem.id === id);
+
+      if (!item) return;
+
+      item.quantity += amount;
+
+      if (item.quantity < 1) {
+        removeFromCart(id);
+        return;
+      }
+
+      renderCart();
+    }
+
+    function renderCart() {
+      cartItems.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartItems.innerHTML = `
+          <div class="rounded-3xl bg-white p-6 text-center border border-black/5">
+            <p class="font-black">장바구니가 비어 있습니다.</p>
+            <p class="text-sm text-stone-500 mt-1">커스텀 뱃지나 크리에이터 상품을 담아보세요.</p>
+          </div>
+        `;
+      } else {
+        cart.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "rounded-3xl bg-white p-4 border border-black/5";
+
+          const isCustom = item.type === "custom";
+
+          row.innerHTML = `
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="font-black">${item.title}</p>
+                <p class="text-sm text-stone-500 mt-1">${item.creator} · ${item.detail}</p>
+                <p class="font-black text-coral mt-2">${formatWon(item.price * item.quantity)}</p>
+              </div>
+              <button class="remove-btn text-stone-400 hover:text-coral font-black" data-id="${item.id}">×</button>
+            </div>
+
+            ${isCustom ? `
+              <p class="text-xs text-stone-400 mt-3">커스텀 뱃지는 제작 옵션이 하나의 주문 단위로 담깁니다.</p>
+            ` : `
+              <div class="flex items-center gap-2 mt-3">
+                <button class="qty-minus w-8 h-8 rounded-full bg-cream font-black" data-id="${item.id}">-</button>
+                <span class="w-8 text-center font-black">${item.quantity}</span>
+                <button class="qty-plus w-8 h-8 rounded-full bg-cream font-black" data-id="${item.id}">+</button>
+              </div>
+            `}
+          `;
+
+          row.querySelector(".remove-btn").addEventListener("click", () => removeFromCart(item.id));
+
+          const minusButton = row.querySelector(".qty-minus");
+          const plusButton = row.querySelector(".qty-plus");
+
+          if (minusButton) {
+            minusButton.addEventListener("click", () => changeCartQuantity(item.id, -1));
+          }
+
+          if (plusButton) {
+            plusButton.addEventListener("click", () => changeCartQuantity(item.id, 1));
+          }
+
+          cartItems.appendChild(row);
+        });
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const delivery = subtotal > 0 ? 3000 : 0;
+      const total = subtotal + delivery;
+
+      cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+      cartSubtotal.textContent = formatWon(subtotal);
+      shippingFee.textContent = formatWon(delivery);
+      cartTotal.textContent = formatWon(total);
+    }
+
+    clearCart.addEventListener("click", () => {
+      if (cart.length === 0) {
+        showToast("이미 장바구니가 비어 있습니다.");
+        return;
+      }
+
+      cart = [];
+      renderCart();
+      showToast("장바구니를 비웠습니다.");
+    });
+
+    /***********************
+     * 주문 유효성 검사
+     ***********************/
+    const orderForm = document.getElementById("orderForm");
+    const buyerName = document.getElementById("buyerName");
+    const phone = document.getElementById("phone");
+    const address = document.getElementById("address");
+    const request = document.getElementById("request");
+
+    const buyerNameError = document.getElementById("buyerNameError");
+    const phoneError = document.getElementById("phoneError");
+    const addressError = document.getElementById("addressError");
+
+    const orderModal = document.getElementById("orderModal");
+    const closeOrderModal = document.getElementById("closeOrderModal");
+    const orderSummary = document.getElementById("orderSummary");
+
+    function setError(element, errorElement, hasError) {
+      if (hasError) {
+        element.classList.add("border-coral", "ring-2", "ring-coral/20");
+        errorElement.classList.remove("hidden");
+      } else {
+        element.classList.remove("border-coral", "ring-2", "ring-coral/20");
+        errorElement.classList.add("hidden");
+      }
+    }
+
+    function validateOrderForm() {
+      const nameValue = buyerName.value.trim();
+      const phoneValue = phone.value.trim();
+      const addressValue = address.value.trim();
+
+      const phonePattern = /^010-\d{4}-\d{4}$/;
+
+      const nameInvalid = nameValue.length < 2;
+      const phoneInvalid = !phonePattern.test(phoneValue);
+      const addressInvalid = addressValue.length < 5;
+
+      setError(buyerName, buyerNameError, nameInvalid);
+      setError(phone, phoneError, phoneInvalid);
+      setError(address, addressError, addressInvalid);
+
+      return !(nameInvalid || phoneInvalid || addressInvalid);
+    }
+
+    orderForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (cart.length === 0) {
+        showToast("장바구니에 상품을 먼저 담아 주세요.");
+        scrollToCart();
+        return;
+      }
+
+      if (!validateOrderForm()) {
+        showToast("배송 정보를 다시 확인해 주세요.");
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const delivery = subtotal > 0 ? 3000 : 0;
+      const total = subtotal + delivery;
+      const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+      orderSummary.innerHTML = `
+        <strong>${buyerName.value.trim()}</strong>님의 주문서가 작성되었습니다.<br>
+        총 ${itemCount}개 상품 · 예상 결제 금액 <strong>${formatWon(total)}</strong><br>
+        배송지: ${address.value.trim()}<br>
+        요청사항: ${request.value.trim() || "없음"}
+      `;
+
+      orderModal.classList.remove("hidden");
+      orderModal.classList.add("flex");
+    });
+
+    closeOrderModal.addEventListener("click", () => {
+      orderModal.classList.add("hidden");
+      orderModal.classList.remove("flex");
+
+      cart = [];
+      renderCart();
+      orderForm.reset();
+      showToast("데모 주문이 완료되었습니다.");
+    });
+
+    orderModal.addEventListener("click", (event) => {
+      if (event.target === orderModal) {
+        orderModal.classList.add("hidden");
+        orderModal.classList.remove("flex");
+      }
+    });
+
+    /***********************
+     * 초기 실행
+     ***********************/
+    renderProducts();
+    updateCustomPrice();
+    renderCart();
+  </script>
+</body>
+</html>
